@@ -28,15 +28,20 @@ Then ask, for example: *"Has my film list become more derivative? The file is ~/
   standard library.
 - **One CSV of films, one row per film**, with:
   - required: `year` (or `release_date`) and `category` (or `label`), or a `derivative` column of 1/0;
-  - optional: `revenue` (or `gross`), `vote_count` (or `votes`), `title`.
+  - optional: `revenue` (or `gross`), `vote_count` (or `votes`), `genres` (separated by `|`), `title`;
+    a `reason` column beside `category` splits sequels and brands into finer labels.
 
   Column names can be in any case. You can build one from [TMDb's API](https://developer.themoviedb.org/docs)
   (free key, follow its attribution terms), [The Numbers](https://www.the-numbers.com/), or code a
   sample by hand. No API key is needed by the plugin itself.
-- **Your definition**: the plugin lists your labels and asks which ones count as derivative.
+- **Your definition**: the plugin lists your labels, recommends which ones count as derivative, and
+  asks you to confirm. It never decides for you.
 
-It writes `summary.md`, `shares_by_year.csv`, `shares_by_period.csv`, `robustness.csv` and
-`chart.svg` into a folder beside your CSV, or wherever you ask.
+It writes `report.md`, `by_year.csv`, `robustness.csv` and `chart.svg` into a folder you choose
+(it suggests one beside your CSV). The robustness check reruns the comparison under your
+definition with each label left out in turn, at vote floors of 50, 200 and 1,000 if you have
+votes, and for each year's top 10, 20 and 50 if you have revenue. You can run one genre with
+`--genre`.
 
 ## What it cannot do
 

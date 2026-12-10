@@ -1,75 +1,128 @@
 ---
 name: derivative-share
-description: Measure how derivative a list of films is, three ways - share of films made, share of the money, and share of each year's top N - from any CSV with a year and a label (sequel, remake, brand, original, or derivative 1/0), then test whether the trend holds under other definitions, vote floors and top sizes. Use when someone asks whether films (or any releases) have become more derivative, more sequel- or franchise-heavy, or wants the share of sequels, remakes or IP over time from their own data.
+description: Measure how much of a list of films is derivative (sequels, remakes, franchise and brand films), counted three ways (share of all films, share of the money, share of each year's top grossers), and test whether the change holds under other definitions and vote floors. Use when someone has a CSV of films with years and labels and asks whether films have become more derivative, unoriginal or franchise-driven, or wants the derivative share of a catalogue over time.
 ---
 
 # derivative-share: is the list more derivative, and where?
 
-The feeling that films have become derivative can be true in one place and false in another. This skill
-counts it three ways from one CSV, because they often disagree:
+People often feel that films have become more derivative. This skill tests that feeling against a
+film list the operator supplies, three ways at once:
 
-- **films made**: the share of all films carrying a derivative label;
-- **money paid**: the share of all revenue those films took;
-- **the top N**: the share of each year's N highest-grossing films.
+- **All films:** the share of everything in the list that carries a derivative label.
+- **Money:** the share of revenue those films took (needs a revenue column).
+- **The top:** the share of each year's highest grossers (needs revenue; 20 by default).
 
-`scripts/derivative_share.py` (in this skill's folder) does the counting with plain Python 3.8+. Nothing
-needs installing. Run it with the absolute path to that script.
+The three often disagree, and that disagreement is the finding. In the author's own data (12,308
+American films from TMDb, 1980–2025), the label barely moved across all films (15% to 17%) while it rose
+from 29% to 71% of the money and from 26% to 79% of each year's top 20.
 
-## 1. Get the file
+`scripts/derivative_share.py`, in this skill's folder, does all the counting. Run it by its full path.
+It uses only the Python 3 standard library (3.8 or newer), reads one CSV, and sends nothing anywhere.
 
-Ask the user where their CSV is. Never assume a folder; the file is theirs and can be anywhere. It needs
-one row per film with:
+## How to run it with the operator
 
-- **required:** `year` (or `release_date` / `date`) and `category` (or `label` / `type`), or a
-  `derivative` column holding 1/0, yes/no or true/false;
-- **optional:** `revenue` (or `gross` / `box_office`), `vote_count` (or `votes`), `title`.
+Work one step at a time. At every step, say what you recommend and why in a sentence, then let
+the operator decide. Never choose for them on a question about their own data.
 
-Column names are matched without regard to case. Without revenue, only the films-made lens runs. Say so.
+### 1. Find the file
 
-If the user has no file, tell them what one needs, and that sources such as TMDb's API, The Numbers or a
-hand-coded sample can supply one. Do not fetch data for them unless they ask, and then follow the
-source's terms.
+Ask where their CSV is. Never assume a folder or a file name.
 
-## 2. Agree what counts as derivative
+The file needs one row per film with:
+- a **year** column (or `release_date`);
+- a **label** column (`category`, `label` or `type`), or a `derivative` column of 1/0 or yes/no.
 
-Run `python3 <script> <csv> --list-labels`. It prints every label, its count, and which ones the script
-would count by default (every label that does not look like "original"). Show the user the list, and ask
-which labels they count as derivative. This is their decision, not a fact in the data: a novel
-adaptation is original in some studies and derivative in others. Ask also for the size of "the top"
-(default 20) and, if there is a vote column, a vote floor (default 0).
+Optional columns each add something:
+- `revenue` (or `gross`, `box_office`) adds the money and top lenses;
+- `vote_count` (or `votes`) adds vote floors to the robustness check;
+- `genres`, separated by `|`, lets them run one genre;
+- a `reason` column next to `category` splits sequels and brands into finer labels.
 
-## 3. Run it
+*Recommend:* if they have no label column yet, suggest they label a sample by hand first (even 50
+films), since the labels decide everything that follows.
+
+### 2. See the labels
 
 ```
-python3 <script> <csv> --count <label,label> --top 20 --floor 0 --out <folder>
+python3 "<this skill's folder>/scripts/derivative_share.py" "<their file>" --list-labels
 ```
 
-Without `--out`, the results go to a folder named `derivative-share-<file name>` beside the CSV. Tell
-the user where. It writes:
+Show the labels with their counts and which lenses are available. Then propose which labels
+count as derivative, one line of reasoning each:
+- Sequels, prequels, remakes, reboots, spin-offs, and adaptations of comics, TV, games and toys:
+  propose **yes**.
+- "Original", stand-alone, and the **first** film of a series: propose **no**. Say that the first
+  film of a series is debatable, and that the check in step 4 tests leaving labels out.
+- Book adaptations, true stories and plays: propose **no**, and say that some studies count them
+  as derivative.
 
-- `summary.md`: what was asked, what came back, and the limits;
-- `shares_by_year.csv` and `shares_by_period.csv` (5-year periods);
-- `robustness.csv`: the first-to-last change under each definition, vote floor and top size, marked
-  up, flat or down (a change of more than 3 points counts as up or down);
-- `chart.svg`: the three shares by year, each line labelled by name and drawn differently, so colour is
-  not the only cue. Its title and description are readable by screen readers.
+Ask the operator to confirm or change the list. Use their answer exactly.
 
-The first and last ten years are compared when the data spans twenty years or more. Shorter data is
-split in half. Say which periods were compared.
+### 3. Choose the settings
 
-## 4. Report
+The defaults are these:
+- compare the **first ten years with the last ten** (halves the range if it spans under 20 years);
+- "the top" is each year's **top 20**;
+- a change of **more than 3 points** counts as up or down;
+- all genres.
 
-Lead with the three lenses side by side, first period against last. Then say how many robustness
-settings agree. Then give the limits from the summary. Keep the user's question in view: if the share of
-films made is flat but the money and the top rise, say plainly that the derivative turn is in where
-money and attention go, not in what is made.
+*Recommend:* keep the defaults for a first run. Change them only to answer a question they
+already have (one genre, a stricter threshold, a smaller top for a small catalogue). Ask where to
+save the results; recommend a new folder beside their CSV.
 
-Do not round away a disagreement, and do not call a share of revenue a share of audience. A label says
-what a film is, not whether it feels new. If the user wants to measure that, say this skill cannot.
+### 4. Run it
+
+```
+python3 "<this skill's folder>/scripts/derivative_share.py" "<their file>" \
+  --derivative "<label>" --derivative "<label>" ... \
+  --out "<folder>" [--top 20] [--threshold 3] [--genre "<genre>"]
+```
+
+One `--derivative` per label, spelled exactly as step 2 printed it. Labels may contain commas.
+
+It writes four files to the folder:
+- `report.md`: the three lenses at start and end, the robustness counts, a verdict and limits;
+- `by_year.csv`: the share for each lens, every year;
+- `robustness.csv`: every setting tried, with its change and verdict;
+- `chart.svg`: the three lenses over time, told apart by line style and label as well as colour.
+
+The robustness check reruns the comparison under the operator's definition, the same definition
+without each label in turn, three vote floors (50, 200, 1,000) if there is a vote column, and top
+10, 20 and 50 if there is revenue.
+
+### 5. Report back
+
+Read `report.md` and give the operator:
+- the three-row table;
+- the robustness line for each lens;
+- the verdict;
+- the limits that apply.
+
+Take every number from the report. Do not round them differently, and never add a number the
+script did not print. Point to the four files by path.
+
+Then recommend one next step that fits what came back:
+- **All films flat, money or top up:** this is the pattern the skill was built to find. Suggest
+  checking a handful of top films' labels by hand, to be sure the rise is not a labelling artefact.
+- **The change depends on one label** (it turns flat when that label is left out): name the label,
+  and suggest deciding about it explicitly.
+- **Few films in a period:** the report says so; suggest more data before drawing a conclusion.
+- **No revenue column:** suggest adding revenue, since the money and top lenses are where
+  derivative films usually show up.
+- **A question about one genre:** suggest rerunning with `--genre`.
+
+## What it cannot do
+
+- It counts labels; it cannot tell whether a film feels new. The labels are the operator's.
+- A share of revenue is where money went, not how many people went. Gross is not profit, and
+  revenue is not adjusted for inflation (shares within a year are unaffected).
+- Films with no revenue drop out of the money and top lenses, which undercounts small films.
+- It does not fetch data. The operator brings the CSV.
 
 ## When something goes wrong
 
-- *"needs a year ... and a category"*: show them the columns it printed, and ask which ones hold the
-  year and the label. Renaming a column header is enough.
-- *"These labels are not in the file"*: re-run `--list-labels`; labels are matched in lower case.
-- *"--floor needs a vote_count"*: drop `--floor`, or add a votes column.
+- **"no file at …":** ask for the full path again; quote paths that contain spaces.
+- **"needs a year … and a … label column":** the message lists the columns it found. Ask which
+  column holds the year and which the label, and suggest renaming them to `year` and `category`.
+- **"these labels are not in the file":** rerun `--list-labels` and copy the spelling exactly.
+- **"no film has the genre …":** genres must match the file's spelling; list a few from the file.
