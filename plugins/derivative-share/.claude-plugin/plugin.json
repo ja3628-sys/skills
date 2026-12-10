@@ -1,0 +1,9 @@
+{
+  "name": "derivative-share",
+  "version": "0.1.0",
+  "description": "Measures how derivative a list of films is, as a share of films made, of the money, and of each year's top N, from any CSV with a year and a label, and tests whether the trend holds.",
+  "author": {
+    "name": "Justin Anderson"
+  },
+  "license": "MIT"
+}

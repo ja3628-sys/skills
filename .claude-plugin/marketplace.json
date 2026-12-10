@@ -1,0 +1,16 @@
+{
+  "name": "ja3628-sys-plugins",
+  "owner": {
+    "name": "Justin Anderson"
+  },
+  "metadata": {
+    "description": "Plugins by Justin Anderson for media-studies research on films: measures you can run on your own data."
+  },
+  "plugins": [
+    {
+      "name": "derivative-share",
+      "description": "Measures how derivative a list of films is, as a share of films made, of the money, and of each year's top N, from any CSV with a year and a label, and tests whether the trend holds.",
+      "source": "./plugins/derivative-share"
+    }
+  ]
+}

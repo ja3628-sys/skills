@@ -1,0 +1,59 @@
+# derivative-share
+
+A Claude plugin that measures how derivative a list of films is, three ways: the share of films
+made that carry a derivative label (sequel, remake, brand...), the share of the money those films
+took, and their share of each year's top N grossers. It then checks whether the trend holds under
+other definitions, vote floors and sizes of "the top", because the three often disagree.
+
+## Install
+
+**Claude Code**
+
+```
+/plugin marketplace add ja3628-sys/derivative-share-marketplace
+/plugin install derivative-share@ja3628-sys-plugins
+```
+
+Then quit Claude Code and start it again.
+
+**Cowork**: Customize, Plugins, Add marketplace, and paste `ja3628-sys/derivative-share-marketplace`.
+Then install `derivative-share` from it, and start a new chat.
+
+Then ask, for example: *"Has my film list become more derivative? The file is ~/Desktop/films.csv."*
+
+## What you supply
+
+- **Python 3.8 or newer.** macOS and Linux usually have it (`python3 --version`); otherwise get it from
+  [python.org](https://www.python.org/downloads/). Nothing else to install: the script uses only the
+  standard library.
+- **One CSV of films, one row per film**, with:
+  - required: `year` (or `release_date`) and `category` (or `label`), or a `derivative` column of 1/0;
+  - optional: `revenue` (or `gross`), `vote_count` (or `votes`), `title`.
+
+  Column names can be in any case. You can build one from [TMDb's API](https://developer.themoviedb.org/docs)
+  (free key, follow its attribution terms), [The Numbers](https://www.the-numbers.com/), or code a
+  sample by hand. No API key is needed by the plugin itself.
+- **Your definition**: the plugin lists your labels and asks which ones count as derivative.
+
+It writes `summary.md`, `shares_by_year.csv`, `shares_by_period.csv`, `robustness.csv` and
+`chart.svg` into a folder beside your CSV, or wherever you ask.
+
+## What it cannot do
+
+- It does not label films for you. The labels in your file are the definition, so check them.
+- A label says what a film is, not whether it feels new. It cannot measure resemblance, critics'
+  language or how audiences feel.
+- Revenue is taken as given, usually not adjusted for inflation. Shares within a year hold up; raw
+  totals across years do not. A share of revenue is a share of money, not of attendance.
+- Films with no revenue drop out of the money and top-N lenses, which usually undercounts small films.
+
+## Where it comes from
+
+Built for a final project in Coding for Media Studies (Columbia University School of the Arts, fall
+2026), on whether American films have become more derivative since 1980. On that project's
+12,308-film TMDb list it finds sequels and brand films flat as a share of films made (15.5% to 16.7%),
+but rising from 28.5% to 70.9% of the money and from 26% to 79% of each year's top 20.
+
+## License
+
+MIT, © 2026 Justin Anderson. See [LICENSE](LICENSE).
