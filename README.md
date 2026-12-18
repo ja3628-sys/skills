@@ -10,13 +10,13 @@ other definitions, vote floors and sizes of "the top", because the three often d
 **Claude Code**
 
 ```
-/plugin marketplace add ja3628-sys/derivative-share-marketplace
+/plugin marketplace add ja3628-sys/skills
 /plugin install derivative-share@ja3628-sys-plugins
 ```
 
 Then quit Claude Code and start it again.
 
-**Cowork**: Customize, Plugins, Add marketplace, and paste `ja3628-sys/derivative-share-marketplace`.
+**Cowork**: Customize, Plugins, Add marketplace, and paste `ja3628-sys/skills`.
 Then install `derivative-share` from it, and start a new chat.
 
 Then ask, for example: *"Has my film list become more derivative? The file is ~/Desktop/films.csv."*
@@ -56,7 +56,7 @@ votes, and for each year's top 10, 20 and 50 if you have revenue. You can run on
 
 Built for a final project in Coding for Media Studies (Columbia University School of the Arts, fall
 2026), on whether American films have become more derivative since 1980. On that project's
-12,308-film TMDb list it finds sequels and brand films flat as a share of films made (15.5% to 16.7%),
+12,308-film TMDb list it finds sequels and brand films moving from 15.5% to 16.7% of films made,
 but rising from 28.5% to 70.9% of the money and from 26% to 79% of each year's top 20.
 
 ## License
