@@ -55,9 +55,12 @@ votes, and for each year's top 10, 20 and 50 if you have revenue. You can run on
 ## Where it comes from
 
 Built for a final project in Coding for Media Studies (Columbia University School of the Arts, fall
-2026), on whether American films have become more derivative since 1980. On that project's
-12,308-film TMDb list it finds sequels and brand films moving from 15.5% to 16.7% of films made,
-but rising from 28.5% to 70.9% of the money and from 26% to 79% of each year's top 20.
+2026), on whether American films have become more derivative since 1980. On that project's first
+list, 12,308 TMDb films, sequels and brand films went from 15.5% to 16.7% of films made between
+1980–1989 and 2016–2025, but from 28.5% to 70.9% of the money and from 26% to 79% of each year's
+top 20. The finished project, *The Originality Index*, compares other years and counts only films
+that follow an earlier film, so its figures differ: 25% of each year's top 20 in 1975–1979 and 76%
+in 2020–2025.
 
 ## License
 
